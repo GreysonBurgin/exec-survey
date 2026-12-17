@@ -104,6 +104,7 @@ function keyOk(req) {
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const page = (name) => fs.readFileSync(path.join(PUBLIC, name));
+function asset(res, name, type) { res.writeHead(200, {...HEADERS, 'Content-Type': type, 'Cache-Control': 'public, max-age=86400'}); res.end(page(name)); }
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -111,6 +112,8 @@ const server = http.createServer(async (req, res) => {
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (req.method === 'GET' && url.pathname === '/') return send(res, 200, page('index.html'), 'text/html; charset=utf-8');
     if (req.method === 'GET' && url.pathname === '/results') return send(res, 200, page('results.html'), 'text/html; charset=utf-8');
+    if (req.method === 'GET' && url.pathname === '/og.png') return asset(res, 'og.png', 'image/png');
+    if (req.method === 'GET' && (url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico')) return asset(res, 'favicon.svg', 'image/svg+xml');
     if (req.method === 'GET' && url.pathname === '/healthz') return send(res, 200, {ok: true});
     if (req.method === 'POST' && url.pathname === '/api/responses') {
       if (limited(ip)) return send(res, 429, {error: 'Too many requests'});
