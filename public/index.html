@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter exec survey</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: white page, one question per screen in a narrow column; every control shows its type (radio, checkbox, rank number, text box) the way a familiar form does. */
+:root{
+  --paper:#ffffff; --ink:#1b1c1a; --muted:#6a6d68; --line:#dcdedb; --fill:#f5f6f4; --accent:#1f5c43; --tint:#eaf3ee; --on-accent:#ffffff; --star:#b07a12;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#app{height:100%;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:0 20px}
+.top{padding:18px 0 0;flex:none}
+.top-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--muted);letter-spacing:.02em}
+.bar{height:1px;background:var(--line);margin-top:10px;position:relative}
+.bar i{position:absolute;left:0;top:-1px;height:3px;background:var(--accent);transition:width .35s ease}
+main{flex:1;min-height:0;overflow-y:auto;padding:34px 0 24px}
+.screen{animation:in .28s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:600;letter-spacing:.04em;margin:0 0 10px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,6.2vw,38px);line-height:1.12;margin:0 0 10px;text-wrap:balance;letter-spacing:-.005em}
+h2{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.2;margin:34px 0 8px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+.grp{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 0 9px}
+
+/* answer-type label: says what kind of question this is */
+.kind{display:flex;width:fit-content;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent);background:var(--tint);border-radius:6px;padding:4px 10px 4px 8px;margin:4px 0 14px}
+.kind::before{content:"";flex:none;width:13px;height:13px;border:1.5px solid var(--accent)}
+.k-one::before{border-radius:50%;background:radial-gradient(circle,var(--accent) 0 38%,transparent 44%)}
+.k-many::before{border-radius:3px;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/100% no-repeat}
+.k-rank::before{content:"1";border-radius:50%;background:var(--accent);color:#fff;font-size:9px;line-height:1;display:grid;place-items:center;width:15px;height:15px;border:0}
+.k-long::before,.k-short::before{border:0;height:9px;width:14px;border-top:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent)}
+.k-short::before{border-top:0;height:1px}
+.k-star::before{content:"\2605";border:0;width:auto;height:auto;font-size:13px;line-height:1;color:var(--star)}
+
+/* options: icon on the left shows single (circle), multiple (square) or rank (number) */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 14px 9px 11px;cursor:pointer;text-align:left;transition:background .15s,border-color .15s}
+.opt::before{content:"";flex:none;width:17px;height:17px;border:1.5px solid #9a9d98;background:var(--paper)}
+.opt[data-m="one"]::before{border-radius:50%}
+.opt[data-m="many"]::before{border-radius:4px}
+.opt:hover{border-color:#9a9d98;background:var(--fill)}
+.opt.on{border-color:var(--accent);background:var(--tint)}
+.opt.on[data-m="one"]::before{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 42%,#fff 48%)}
+.opt.on[data-m="many"]::before{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center/100% no-repeat}
+.opt[data-rank]::before{content:attr(data-n);border-radius:50%;border-style:dashed;font-size:11px;font-weight:600;line-height:1;display:grid;place-items:center;width:20px;height:20px}
+.opt.on[data-rank]::before{border-style:solid;background:var(--accent);color:#fff;background-image:none}
+.stack{flex-direction:column;flex-wrap:nowrap;gap:8px}
+.stack .opt{display:flex;padding:13px 14px 13px 12px;font-size:16px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:480px){.roles{grid-template-columns:1fr}}
+.role{display:flex;align-items:flex-start;padding:11px 12px}
+.role::before{margin-top:3px}
+.role b{display:block;font-weight:500;font-size:16px}
+.role span span,.role small{display:block;font-size:13px;color:var(--muted)}
+.scale{display:flex;flex-wrap:nowrap;gap:8px}
+.scale .opt{flex:1;flex-direction:column;gap:7px;padding:10px 0;justify-content:center;text-align:center}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+
+.field{width:100%;background:var(--paper);border:0;border-bottom:1.5px solid #9a9d98;padding:10px 2px;border-radius:0}
+.field:focus{outline:none;border-bottom-color:var(--accent)}
+textarea.field{border:1.5px solid #9a9d98;border-radius:8px;padding:12px;min-height:150px;resize:vertical}
+textarea.field:focus{border-color:var(--accent)}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:stretch;gap:6px}
+.task .opt{flex:1;display:flex;padding:12px 14px 12px 12px}
+.star{background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer;width:44px;font-size:20px;color:#b9bcb7;visibility:hidden}
+.task.did .star{visibility:visible}
+.star.on{color:var(--star);border-color:var(--star);background:#fdf6e6}
+.pair{padding:16px 0;border-bottom:1px solid var(--line)}
+.pair:first-of-type{border-top:1px solid var(--line)}
+.pair h3{font-size:16px;font-weight:600;margin:0 0 10px}
+.pair .lab{font-size:13px;color:var(--muted);margin:12px 0 7px}
+.pair .opt{padding:6px 11px 6px 8px;font-size:14px}
+.pair .opt::before{width:14px;height:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+.nav{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 20px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:11px 24px;cursor:pointer;font-weight:500}
+.btn[disabled]{opacity:.3;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--muted);border-color:transparent;padding-left:4px}
+.btn.ghost:hover{color:var(--ink)}
+.btn.line{background:transparent;color:var(--accent)}
+
+/* intro */
+.intro{flex:1;display:flex;flex-direction:column;min-height:0}
+.intro-body{margin:auto 0;padding:40px 0 56px;max-width:520px}
+.intro svg{display:block;width:132px;height:auto;margin:0 0 44px;overflow:visible}
+.intro .ln{stroke:var(--ink);stroke-width:1;stroke-dasharray:190;stroke-dashoffset:190;animation:draw 1.1s cubic-bezier(.6,0,.2,1) .2s forwards}
+.intro .nd{fill:var(--paper);stroke:var(--ink);stroke-width:1;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.4,.5,1) forwards}
+.intro .msg{fill:var(--accent);opacity:0;animation:show .4s ease 1.5s forwards,glide 4.2s cubic-bezier(.65,0,.35,1) 1.5s infinite alternate}
+.intro .rise{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes show{to{opacity:1}}
+@keyframes glide{from{transform:translateX(0)}to{transform:translateX(188px)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.intro .ln{stroke-dashoffset:0}.intro .nd{transform:none}.intro .msg,.intro .rise{opacity:1}}
+.intro .eye{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+.intro h1{font-size:clamp(40px,7.5vw,64px);line-height:1.04;letter-spacing:-.015em;margin:0 0 22px}
+.intro p.lead{font-size:clamp(17px,2.2vw,19px);line-height:1.5;color:#3d3f3b;margin:0;max-width:34ch}
+.intro .row{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:40px}
+.intro .begin{background:var(--ink);border-color:var(--ink);border-radius:999px;padding:13px 26px 13px 28px;display:inline-flex;gap:12px;align-items:center;letter-spacing:.01em}
+.intro .begin span{transition:transform .25s ease}
+.intro .begin:hover span{transform:translateX(4px)}
+.intro .meta{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.intro .foot{flex:none;font-size:12px;color:#a3a6a1;padding:0 0 20px;letter-spacing:.02em}
+
+.done dl{margin:0;border-top:1px solid var(--line)}
+.done dt{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding-top:12px}
+.done dd{margin:2px 0 0;padding-bottom:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.big{font-family:var(--display);font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:18px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const FAM=[
+ {id:'president',name:'President',sub:'Chapter President'},
+ {id:'ops',name:'Operations',sub:'VP, Internal VP, VP Operations'},
+ {id:'finance',name:'Finance',sub:'Treasurer, VP Finance'},
+ {id:'records',name:'Records',sub:'Secretary, VP Communications'},
+ {id:'recruit',name:'Recruitment',sub:'Rush Chair, VP Membership'},
+ {id:'memed',name:'Member education',sub:'New Member Educator, Brotherhood or Sisterhood'},
+ {id:'standards',name:'Standards',sub:'Standards or Judicial Chair'},
+ {id:'risk',name:'Risk',sub:'Risk Manager, Wellness Chair'},
+ {id:'social',name:'Social and events',sub:'Social Chair, Events Chair'},
+ {id:'phil',name:'Philanthropy',sub:'Philanthropy or Service Chair'},
+ {id:'acad',name:'Academics',sub:'Scholarship Chair, VP Academics'},
+ {id:'mktg',name:'Marketing',sub:'PR, Social Media Chair'},
+ {id:'house',name:'Housing',sub:'House Manager'},
+ {id:'ext',name:'External',sub:'Alumni Chair, Council Delegate'},
+ {id:'other',name:'Something else',sub:'Type your title'}
+];
+const OUTSIDE=['Advisor','Nationals or headquarters','Campus Greek life office','Alumni'];
+const TOOLS=['GroupMe','iMessage group chats','Slack or Discord','Email','Google Drive or Sheets','Notion','Google Forms','Google Calendar','Venmo or Zelle','Dues or billing platform','Chapter management platform','Nationals portal','Instagram','Canva'];
+const COPY='Copying info between apps by hand';
+const STUCK=['Info buried in a group chat','Waiting on another officer','Waiting on members to respond or pay',COPY,'Something the last officer never passed on'];
+const NEED=['Information','An approval or decision','Money','A deadline','People to show up'];
+const NOISE=['Event logistics','Money and reimbursements','Recruitment chatter','House issues','Everything in the all-exec chat'];
+const PRIV=['Member payments','Grades','Conduct cases','Incident reports','Nothing sensitive'];
+const LEARN=['Handover from the last officer','A written guide or shared drive','Nationals training','Figured it out alone'];
+const TRUST=['Do it without asking','Do it, but check with me','Never'];
+const BR={
+ president:{t:['Running exec meetings and setting the agenda','Checking whether other officers did their tasks','Handling a crisis or incident','Reporting to nationals or headquarters','Meeting with the campus office or advisor','Chapter-wide announcements','Mediating conflict between members or officers','Signing off on budgets, events or paperwork'],
+  q:['When you wanted to know where something stood, how did you find out?','When you want to know where something stands, how do you find out?'],o:['Asked in the group chat','Messaged the officer directly','Checked a shared doc','Waited for the meeting','Often did not find out']},
+ ops:{t:['Tracking officer tasks and deadlines','Preparing or running meetings','Managing committees or chairs','Covering for an officer who dropped the ball','Keeping the chapter calendar','Running elections or officer transitions','Updating bylaws or policies','Collecting officer reports'],
+  q:['How did you keep track of what every officer owed and when?','How do you keep track of what every officer owes and when?'],o:['A shared tracker','My own notes','The group chat','My memory','No real system']},
+ finance:{t:['Sending dues bills or invoices','Chasing members who had not paid','Setting up payment plans','Building the budget','Approving and paying reimbursements','Paying vendors, rent or national fees','Reporting finances to exec, nationals or the house corporation','Reconciling the account against records'],
+  q:['How did you chase unpaid dues?','How do you chase unpaid dues?'],o:['Individual texts','Posted a list','The billing platform did it','Asked standards to step in','Gave up on some']},
+ records:{t:['Taking and sending meeting minutes','Tracking attendance','Keeping the roster current','Tracking points or participation requirements','Sending weekly announcements','Filing forms with nationals or campus','Organizing the shared drive','Handling excuse requests'],
+  q:['After you sent minutes or announcements, how many members actually read them?','After you send minutes or announcements, how many members actually read them?'],o:['Almost all','Most','About half','A few','No idea']},
+ recruit:{t:['Building and tracking the prospect list','Planning recruitment events','Assigning members to follow up with prospects','Collecting member feedback on prospects','Running the vote or selection','Sending bids and tracking acceptances','Meeting council or campus recruitment rules','Training members to recruit'],
+  q:['Where did notes on prospects live?','Where do notes on prospects live?'],o:['A spreadsheet','A recruitment platform','A group chat','A form','People\u2019s heads']},
+ memed:{t:['Planning the new member program schedule','Running new member meetings','Tracking each new member\u2019s requirements','Pairing bigs and littles or mentors','Planning brotherhood or sisterhood events','Reporting new member progress to nationals','Checking in on members who were drifting away','Planning initiation'],
+  q:['How did you know when a member was disengaging?','How do you know when a member is disengaging?'],o:['Attendance numbers','Someone told me','I noticed myself','Usually too late','No reliable way']},
+ standards:{t:['Receiving reports or complaints','Scheduling hearings or meetings','Documenting cases and outcomes','Tracking sanctions and follow-through','Enforcing attendance or financial standing','Coordinating with the president or advisor on a case','Reporting to nationals','Handing confidential records to the next officer'],
+  q:['Where were case records kept?','Where are case records kept?'],o:['A private doc only I could open','A shared officer drive','The nationals portal','Paper','Nowhere formal']},
+ risk:{t:['Registering events with campus or nationals','Building guest lists','Scheduling sober monitors or event staff','Running risk or safety training','Writing up incidents','Handling insurance or liability paperwork','Being on call during events','Checking the event against policy beforehand'],
+  q:['How many separate approvals did a typical social event need?','How many separate approvals does a typical social event need?'],o:['0','1','2','3','4 or more']},
+ social:{t:['Finding and booking venues','Coordinating with other chapters','Managing guest lists and invites','Booking vendors (DJ, buses, catering)','Collecting head counts or payments','Planning formals or date events','Getting the event approved by risk or campus','Handling day-of logistics'],
+  q:['How did you get a reliable head count?','How do you get a reliable head count?'],o:['A poll in the chat','A form','Payments received','A spreadsheet sign-up','I guessed']},
+ phil:{t:['Planning fundraising events','Tracking donations','Tracking members\u2019 service hours','Working with the partner charity','Promoting events','Signing members up for shifts','Reporting totals to nationals or campus','Supporting other chapters\u2019 events'],
+  q:['How did members report their service hours?','How do members report their service hours?'],o:['A form','A spreadsheet','Texted me','A platform','They mostly didn\u2019t']},
+ acad:{t:['Collecting grades or grade releases','Calculating chapter and member GPAs','Tracking study hours','Running academic probation plans','Setting up tutoring or study groups','Reporting to nationals or campus','Running awards or incentives','Meeting one-on-one with struggling members'],
+  q:['How did you get members\u2019 grades?','How do you get members\u2019 grades?'],o:['Campus sent a report','Members sent screenshots','Self-reported in a form','Nationals provided them','No reliable way']},
+ mktg:{t:['Planning the content calendar','Taking or collecting photos','Designing graphics','Writing captions and posting','Getting posts approved','Running recruitment marketing','Ordering merchandise or apparel','Following national brand rules'],
+  q:['Who had to approve a post before it went up?','Who has to approve a post before it goes up?'],o:['Nobody','President','Another officer','An advisor','Nationals']},
+ house:{t:['Taking and tracking maintenance requests','Assigning chores and checking they were done','Room assignments','Coordinating with the landlord, house corporation or house director','Move-in and move-out','Running the meal plan or kitchen','Preparing for inspections','Tracking damage and fines'],
+  q:['How did maintenance problems reach you?','How do maintenance problems reach you?'],o:['Texts to me','The house group chat','A form','In person','I found them myself']},
+ ext:{t:['Attending council meetings','Relaying council information to the chapter','Writing alumni newsletters or updates','Planning alumni events','Keeping the alumni contact list','Asking alumni for donations','Coordinating with other chapters','Voting on the chapter\u2019s behalf'],
+  q:['After a council or alumni meeting, how did what you learned reach the chapter?','After a council or alumni meeting, how does what you learn reach the chapter?'],o:['Announced at chapter meeting','Posted in the chat','Told the president','Wrote it up','It mostly didn\u2019t']}
+};
+
+const DROP={president:[4,6],ops:[2,6],finance:[2,7],records:[6,7],recruit:[6,7],memed:[3,7],standards:[4,6],risk:[5,7],social:[1,5],phil:[4,7],acad:[4,6],mktg:[6,7],house:[5,6],ext:[6,7]};
+for(const k in DROP)BR[k].t=BR[k].t.filter((_,i)=>!DROP[k].includes(i));
+let S={i:0,start:0,end:0,go:false,a:{}};
+const SID=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));
+function save(final){const ans=Object.assign({},S.a);delete ans.x5;const v=visible();return fetch('/api/responses',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({sid:SID,answers:ans,last:(v[Math.min(S.i,v.length-1)]||{}).id||'',completed:!!final,seconds:S.start?Math.round((Date.now()-S.start)/1000):0})})}
+async function finish(){const b=document.getElementById('next'),m=document.getElementById('err');if(b){b.disabled=true;b.textContent='Saving\u2026'}try{const r=await save(true);if(!r.ok)throw 0;const em=(S.a.x5||'').trim();if(em)fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em})}).catch(()=>{});S.end=Date.now();render()}catch(e){if(b){b.disabled=false;b.textContent='Finish'}if(m)m.hidden=false}}
+const a=()=>S.a;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>a().o2==='Yes, currently';
+const T=(past,pres)=>cur()?pres:past;
+const fam=()=>FAM.find(f=>f.id===a().o1)||{};
+const isOther=()=>a().o1==='other';
+const arr=k=>Array.isArray(a()[k])?a()[k]:[];
+const sel=(k,v)=>Array.isArray(a()[k])?a()[k].includes(v):a()[k]===v;
+const tasks=()=>isOther()?['ot1','ot2','ot3'].map(k=>(a()[k]||'').trim()).filter(Boolean):arr('r1');
+
+function chips(k,opts,m,o={}){return `<div class="opts ${o.cls||''}">`+opts.map(v=>`<button type="button" class="opt ${sel(k,v)?'on':''}" aria-pressed="${sel(k,v)}" data-k="${k}" data-v="${esc(v)}" data-m="${m}"${o.rank?` data-rank="1" data-n="${sel(k,v)?arr(k).indexOf(v)+1:''}"`:''}${o.max?` data-max="${o.max}"`:''}${o.excl?` data-excl="${esc(o.excl)}"`:''}>${esc(v)}</button>`).join('')+`</div>`}
+const text=(k,ph,tag='input')=>tag==='input'?`<input class="field" id="f_${k}" data-t="${k}" placeholder="${esc(ph)}" value="${esc(a()[k]||'')}" autocomplete="off">`:`<textarea class="field" id="f_${k}" data-t="${k}" placeholder="${esc(ph)}">${esc(a()[k]||'')}</textarea>`;
+
+const kind=(t,label)=>`<p class="kind k-${t}">${label}</p>`;
+const SCREENS=[
+ {id:'O1',auto:()=>!isOther(),h:()=>'Which exec role did you spend the most time in?',
+  b:()=>kind('one','Choose one')+`<div class="roles">`+FAM.map(f=>`<button type="button" class="opt role ${a().o1===f.id?'on':''}" aria-pressed="${a().o1===f.id}" data-k="o1" data-v="${f.id}" data-m="one"><span><b>${esc(f.name)}</b><small>${esc(f.sub)}</small></span></button>`).join('')+`</div>`+(isOther()?`<h2>What was your title?</h2>${kind('short','Short answer')}${text('o1title','e.g. Sustainability Chair')}`:''),
+  ok:()=>a().o1&&(!isOther()||(a().o1title||'').trim())},
+ {id:'O2',auto:()=>true,e:()=>`${isOther()?esc(a().o1title):esc(fam().name)}, got it.`,h:()=>'Are you in that role now?',
+  b:()=>kind('one','Choose one')+chips('o2',['Yes, currently','Within the last year','1 to 3 years ago','More than 3 years ago'],'one',{cls:'stack'}),ok:()=>a().o2},
+ {id:'O3',h:()=>'About your chapter',s:()=>'We never ask for the chapter or school name.',
+  b:()=>kind('one','Choose one in each group')+`<p class="grp">Kind of organization</p>${chips('o3',['Fraternity','Sorority','Co-ed or other'],'one')}
+   <p class="grp">Chapter size</p>${chips('o4',['Under 40','40 to 80','80 to 150','Over 150'],'one')}
+   <p class="grp">House</p>${chips('o4h',['Housed','Unhoused'],'one')}`,ok:()=>a().o3&&a().o4&&a().o4h},
+ {id:'G1',h:()=>T('In a normal week, how many hours did the role take?','In a normal week, how many hours does the role take?'),
+  b:()=>kind('one','Choose one')+chips('g1',['Under 2','2 to 5','5 to 10','Over 10'],'one')+`<h2>${T('How much of that was busywork?','How much of that is busywork?')}</h2><p class="sub">Things that needed doing, but not by you.</p>`+kind('one','Choose one')+chips('g2',['Almost none','About a quarter','About half','Most of it'],'one'),ok:()=>a().g1&&a().g2},
+ {id:'G3',h:()=>T('Which of these did you use for the role?','Which of these do you use for the role?'),
+  b:()=>kind('many','Choose all that apply')+chips('g3',TOOLS,'many'),ok:()=>arr('g3').length},
+ {id:'G4',h:()=>'Which of those were forced on you by nationals or campus?',
+  b:()=>kind('many','Choose all that apply')+chips('g4',[...arr('g3'),'None of them'],'many',{excl:'None of them'})+`<h2>${T('How much did nationals dictate how you did the role?','How much does nationals dictate how you do the role?')}</h2>`+kind('one','Scale of 1 to 5: choose one')+chips('g6',['1','2','3','4','5'],'one',{cls:'scale'})+`<div class="ends"><span>My call entirely</span><span>Scripted for me</span></div>`,ok:()=>arr('g4').length&&a().g6},
+ {id:'G5',h:()=>T('Where did things most often get lost or stuck?','Where do things most often get lost or stuck?'),
+  b:()=>kind('many','Choose up to 2')+chips('g5',STUCK,'many',{max:2,cls:'stack'})+(arr('g5').includes(COPY)?`<h2>Which two apps?</h2>${kind('short','Short answer \u00b7 optional')}${text('g5apps','e.g. GroupMe to a Google Sheet')}`:''),ok:()=>arr('g5').length},
+ {id:'C1',h:()=>T('Who did you work with most?','Who do you work with most?'),
+  b:()=>kind('rank','Rank your top 3: tap in order, most first')+`<p class="grp">Exec roles</p>${chips('c1',FAM.filter(f=>f.id!=='other'&&f.id!==a().o1).map(f=>f.name),'many',{max:3,rank:1})}<p class="grp">Outside the chapter</p>${chips('c1',OUTSIDE,'many',{max:3,rank:1})}<p class="hint">${arr('c1').length} of 3 ranked. Tap a ranked one to remove it.</p>`,ok:()=>arr('c1').length===3},
+ {id:'C2',h:()=>T('What did you mostly need from each of them?','What do you mostly need from each of them?'),
+  b:()=>kind('one','Choose one for each')+arr('c1').map((r,i)=>{const c=(a().c2||{})[r]||{};
+   return `<div class="pair"><h3>${i+1}. ${esc(r)}</h3><div class="opts">`+NEED.map(v=>`<button type="button" class="opt ${c.need===v?'on':''}" aria-pressed="${c.need===v}" data-m="one" data-c2="${esc(r)}" data-d="need" data-v="${esc(v)}">${v}</button>`).join('')+`</div></div>`}).join(''),
+  ok:()=>arr('c1').every(r=>((a().c2||{})[r]||{}).need)},
+ {id:'C3',h:()=>T('What were you constantly pinged about that had nothing to do with your role?','What are you constantly pinged about that has nothing to do with your role?'),
+  b:()=>kind('many','Choose up to 2')+chips('c3a',NOISE,'many',{max:2})+`<h2>${T('What did you handle that most of exec should not have been able to see?','What do you handle that most of exec should not be able to see?')}</h2>`+kind('many','Choose all that apply')+chips('c3b',PRIV,'many',{excl:'Nothing sensitive'}),ok:()=>arr('c3a').length&&arr('c3b').length},
+ {id:'R1',e:()=>isOther()?esc(a().o1title):esc(fam().name),h:()=>isOther()?'What three things did you do most often?':T('Which of these did you do?','Which of these do you do?'),
+  b:()=>isOther()?kind('short','Short answers')+['ot1','ot2','ot3'].map((k,i)=>text(k,`Task ${i+1}`)).join('<div style="height:8px"></div>')
+   :kind('many','Choose all that apply')+kind('star','Then star up to 2 you dreaded most')+`<div class="tasks">`+BR[a().o1].t.map(t=>`<div class="task ${sel('r1',t)?'did':''}"><button type="button" class="opt ${sel('r1',t)?'on':''}" aria-pressed="${sel('r1',t)}" data-k="r1" data-v="${esc(t)}" data-m="many">${esc(t)}</button><button type="button" class="star ${sel('star',t)?'on':''}" aria-label="Dreaded" aria-pressed="${sel('star',t)}" data-star="${esc(t)}">${sel('star',t)?'\u2605':'\u2606'}</button></div>`).join('')+`</div>`,
+  ok:()=>tasks().length},
+ {id:'R2',opt:true,h:()=>{const s=arr('star');return s.length?`Think of the last time you did this: \u201c${esc(s[0].charAt(0).toLowerCase()+s[0].slice(1))}.\u201d What made it painful?`:'Think of the worst recurring task in the role. What made it painful the last time you did it?'},s:()=>'A few sentences is plenty. This is the only question that asks you to write.',
+  b:()=>kind('long','Long answer \u00b7 optional')+text('r2','Walk us through it: what you had to do, in which apps, and who you were waiting on.','ta'),ok:()=>true},
+ {id:'R5',skip:()=>isOther(),auto:()=>true,h:()=>T(...BR[a().o1].q),b:()=>kind('one','Choose one')+chips('r5',BR[a().o1].o,'one',{cls:'stack'}),ok:()=>a().r5},
+ {id:'X1',h:()=>'Would you let an AI assistant handle these?',
+  b:()=>kind('one','Choose one for each task')+tasks().map(t=>`<div class="pair"><h3>${esc(t)}</h3><div class="seg">`+TRUST.map(v=>`<button type="button" class="opt ${(a().x1||{})[t]===v?'on':''}" aria-pressed="${(a().x1||{})[t]===v}" data-m="one" data-x1="${esc(t)}" data-v="${esc(v)}">${v}</button>`).join('')+`</div></div>`).join(''),
+  ok:()=>tasks().every(t=>(a().x1||{})[t])},
+ {id:'X2',h:()=>'How did you learn the role?',b:()=>kind('many','Choose all that apply')+chips('x2',LEARN,'many',{cls:'stack'}),ok:()=>arr('x2').length},
+ {id:'X3',last:true,h:()=>T('Last one. What did you figure out too late?','Last one. What are you dreading this term?'),
+  b:()=>kind('short','Short answer \u00b7 optional')+text('x3','One line is fine')+`<h2>Open to a 15-minute call about your answers?</h2><p class="sub">Your email is stored separately and is never linked to your answers.</p>${kind('short','Email \u00b7 optional')}${text('x5','you@example.com')}`,ok:()=>true}
+];
+const visible=()=>SCREENS.filter(s=>!(s.skip&&s.skip()));
+const app=document.getElementById('app');
+
+function render(){
+  if(!S.go){return intro()}
+  if(S.end){return done()}
+  const v=visible(),sc=v[Math.min(S.i,v.length-1)],n=S.i+1;
+  app.innerHTML=`<div class="top"><div class="top-row"><span>Chapter exec survey</span><span>${n} of ${v.length}</span></div><div class="bar"><i style="width:${n/v.length*100}%"></i></div></div>
+  <main><section class="screen">${sc.e?`<p class="eyebrow">${sc.e()}</p>`:''}<h1>${sc.h()}</h1>${sc.s?`<p class="sub">${sc.s()}</p>`:''}${sc.b()}</section></main>
+  <p class="hint" id="err" hidden style="color:#a33;margin:0 0 8px">We couldn\u2019t save your answers. Check your connection and press Finish again.</p><div class="nav"><button type="button" class="btn ghost" id="back" ${S.i?'':'style="visibility:hidden"'}>\u2190 Back</button><button type="button" class="btn" id="next">${sc.last?'Finish':(sc.opt&&!(a().r2||'').trim()?'Skip':'Continue')}</button></div>`;
+  nav();
+}
+function nav(){const v=visible(),sc=v[S.i],b=document.getElementById('next');if(!b)return;b.disabled=!sc.ok();if(sc.opt)b.textContent=(a().r2||'').trim()?'Continue':'Skip'}
+function go(d){const v=visible();if(d>0&&!v[S.i].ok())return;if(d>0&&v[S.i].last){return finish()}if(d>0)save(false).catch(()=>{});S.i=Math.max(0,Math.min(v.length-1,S.i+d));render();const m=document.querySelector('main');if(m)m.scrollTop=0}
+function keepScroll(fn){const m=document.querySelector('main'),y=m?m.scrollTop:0;fn();const m2=document.querySelector('main');if(m2)m2.scrollTop=y;const s=document.querySelector('.screen');if(s)s.style.animation='none'}
+
+app.addEventListener('click',e=>{
+  if(!S.start)S.start=Date.now();
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='next')return go(1);
+  if(t.id==='back')return go(-1);
+  if(t.id==='start'){S.go=true;S.start=Date.now();return render()}
+  if(t.id==='copy'){const u=location.origin+'/',c=document.getElementById('copied');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent='Copied'},()=>{c.textContent=u});return}
+  const A=a(),d=t.dataset;let changedOne=false;
+  if(d.c2){A.c2=A.c2||{};(A.c2[d.c2]=A.c2[d.c2]||{})[d.d]=d.v}
+  else if(d.x1){(A.x1=A.x1||{})[d.x1]=d.v}
+  else if(d.star){let s=arr('star');s=s.includes(d.star)?s.filter(x=>x!==d.star):[...s,d.star].slice(-2);A.star=s}
+  else if(d.k){
+    if(d.m==='one'){A[d.k]=d.v;changedOne=true;if(d.k==='o1'){A.r1=[];A.star=[];A.x1={};delete A.r5;A.c1=arr('c1').filter(x=>x!==fam().name)}}
+    else{let s=arr(d.k);
+      if(s.includes(d.v))s=s.filter(x=>x!==d.v);
+      else if(d.excl&&d.v===d.excl)s=[d.v];
+      else if(d.rank&&d.max&&s.length>=+d.max){}
+      else{s=s.filter(x=>x!==d.excl);s.push(d.v);if(d.max&&s.length>+d.max)s.shift()}
+      A[d.k]=s;
+      if(d.k==='r1'){A.star=arr('star').filter(x=>s.includes(x))}
+      if(d.k==='g3'){A.g4=arr('g4').filter(x=>s.includes(x)||x==='None of them')}
+    }
+  } else return;
+  const sc=visible()[S.i];
+  keepScroll(render);
+  if(changedOne&&sc.auto&&sc.auto()&&sc.ok())setTimeout(()=>{if(visible()[S.i]===sc)go(1)},240);
+});
+app.addEventListener('input',e=>{const k=e.target.dataset.t;if(!k)return;if(!S.start)S.start=Date.now();a()[k]=e.target.value;nav()});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go(1)}});
+
+function intro(){
+  const xs=[6,43.6,81.2,118.8,156.4,194];
+  app.innerHTML=`<div class="intro"><div class="intro-body">
+  <svg viewBox="0 0 200 12" aria-hidden="true">
+   <line class="ln" x1="6" y1="6" x2="194" y2="6"/>
+   ${xs.map((x,i)=>`<circle class="nd" cx="${x}" cy="6" r="3.5" style="animation-delay:${.35+i*.12}s"/>`).join('')}
+   <circle class="msg" cx="6" cy="6" r="3.5"/>
+  </svg>
+  <p class="eye rise" style="animation-delay:.9s">Chapter exec survey</p>
+  <h1 class="rise" style="animation-delay:1.05s">Hi! Thanks for<br>your time.</h1>
+  <p class="lead rise" style="animation-delay:1.25s">We built an AI system for chapter exec boards that handles the back-and-forth busywork between positions.</p>
+  <div class="row rise" style="animation-delay:1.5s"><button type="button" class="btn begin" id="start">Begin <span aria-hidden="true">\u2192</span></button><span class="meta">4 minutes \u00b7 Anonymous</span></div>
+  </div><p class="foot rise" style="animation-delay:1.8s">Your answers are anonymous.</p></div>`;
+}
+
+function done(){
+  app.innerHTML=`<div class="intro"><div class="intro-body"><p class="eye">Chapter exec survey</p><h1>That\u2019s everything.<br>Thank you.</h1><p class="lead">Know another exec? Send this to them.</p><div class="row"><button type="button" class="btn begin" id="copy">Copy survey link</button><span class="meta" id="copied" aria-live="polite"></span></div></div><p class="foot">Your answers were saved anonymously.</p></div>`;
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exec survey results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--color-fg:#1b1c1a;--color-fg-muted:#6a6d68;--color-bg:#ffffff;--color-panel:#fafaf8;--color-border-line:#e2e3df;--color-ok:#1f5c43;--color-warn:#1f5c43;--color-bad:#a33;
+--font-anthropic-sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--font-anthropic-serif:"Instrument Serif",Georgia,serif;
+--cds-font-size-caption:12.5px;--cds-font-size-body:14.5px;--cds-font-size-heading:18px;--cds-font-size-title:38px;--cds-font-weight-medium:600;
+--cds-gap-md:12px;--cds-gap-xl:28px;--cds-pad-lg:20px;--cds-radius:10px;--cds-chart-muted:#cfd2cc;--cds-chart-grid:#eef0ec;--cds-text-secondary:#6a6d68;--series:#1f5c43;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 20px 60px;background:var(--color-bg);-webkit-font-smoothing:antialiased}
+.dash-skeleton{background:var(--cds-chart-grid);color:transparent;border-radius:6px;min-width:2ch;display:inline-block}
+div.dash-skeleton{display:block}
+.dash-select{font:inherit;font-size:14.5px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:#fff;color:var(--color-fg)}
+.xs-dl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.xs-dl button{font:inherit;font-size:13px;background:#fff;border:1px solid var(--color-border-line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--color-fg)}
+.xs-dl button:hover{border-color:var(--color-fg)}
+.gate{max-width:420px;margin:18vh auto 0;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.gate h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:34px;margin:0 0 10px}
+.gate p{color:var(--color-fg-muted);margin:0}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden><h1>This page needs your private link.</h1><p>Open the results link exactly as it was given to you, including everything after the # sign.</p></div>
+<div id="dash-root"><style>
+.xs{display:flex;flex-direction:column;gap:var(--cds-gap-xl,28px);max-width:1120px;margin:0 auto;color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.xs-tag{display:inline-block;font-size:var(--cds-font-size-caption);color:var(--color-warn);border:1px solid var(--color-border-line);border-radius:999px;padding:2px 10px;margin:0 0 10px}
+.xs-h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.15;margin:0 0 8px}
+.xs-lede{font-size:var(--cds-font-size-heading);line-height:1.35;margin:0;max-width:44em;color:var(--color-fg)}
+.xs-lede b{font-weight:var(--cds-font-weight-medium)}
+.xs-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md,12px);align-items:center;margin-top:16px}
+.xs-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.xs-seg button{font:inherit;font-size:var(--cds-font-size-body);background:transparent;color:var(--color-fg-muted);border:0;padding:6px 14px;cursor:pointer}
+.xs-seg button + button{border-left:1px solid var(--color-border-line)}
+.xs-seg button.xs-on{background:var(--color-fg);color:var(--color-bg)}
+.xs-hint{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.xs-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md,12px)}
+.xs-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg,18px);min-width:0}
+.xs-tile-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 6px}
+.xs-num{font-family:var(--font-anthropic-serif);font-weight:400;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums;margin:0}
+.xs-num small{font-size:16px;color:var(--color-fg-muted);font-family:var(--font-anthropic-sans)}
+.xs-tile-c{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:6px 0 0}
+.xs-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.xs-sub{font-size:var(--cds-font-size-body);color:var(--color-fg-muted);margin:0 0 14px;max-width:52em}
+.xs-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md,12px)}
+.xs-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--cds-gap-md,12px)}
+.xs-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 12px}
+.xs-legend span{display:inline-flex;align-items:center;gap:6px}
+.xs-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.xs-chart{min-height:120px;position:relative}
+.xs-msg{color:var(--color-fg-muted);font-size:var(--cds-font-size-body);margin:0;padding:8px 0}
+/* plain bars */
+.xs-row{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:5px 0;font-size:var(--cds-font-size-body)}
+.xs-row .xs-lab{overflow-wrap:anywhere;line-height:1.25}
+.xs-track{height:10px;background:var(--cds-chart-grid);border-radius:5px;position:relative;overflow:hidden}
+.xs-track i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.xs-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--color-fg-muted)}
+/* backlog */
+.xs-bl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--color-border-line);cursor:pointer}
+.xs-bl:first-child{border-top:0}
+.xs-bl:hover .xs-bl-t{text-decoration:underline}
+.xs-bl-t{line-height:1.25;overflow-wrap:anywhere}
+.xs-bl-r{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.xs-bl-b{display:grid;grid-template-columns:minmax(0,1fr) 2.8em;gap:8px;align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.xs-stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--cds-chart-grid)}
+.xs-stack i{display:block;height:100%}
+.xs-blhead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding-bottom:4px;border-bottom:1px solid var(--color-border-line)}
+@container (max-width:520px){.xs-bl,.xs-blhead{grid-template-columns:1fr 1fr}.xs-bl-t{grid-column:1/-1}.xs-blhead span:first-child{display:none}}
+.xs-cq{container-type:inline-size}
+/* heatmap */
+.xs-scroll{overflow-x:auto}
+.xs-hm{border-collapse:separate;border-spacing:2px;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.xs-hm th{font-weight:400;color:var(--cds-text-secondary,var(--color-fg-muted));text-align:left;white-space:nowrap;padding:0 8px 0 0}
+.xs-hm thead th{vertical-align:bottom;padding:0 0 6px}
+.xs-hm thead th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
+.xs-hm thead th.xs-gap, .xs-hm td.xs-gap{width:8px;min-width:8px;background:none}
+.xs-hm td{width:26px;min-width:26px;height:24px;text-align:center;border-radius:3px;background:var(--cds-chart-grid);color:var(--color-fg)}
+.xs-hm tr.xs-dim td,.xs-hm tr.xs-dim th{opacity:.3}
+.xs-hm tbody th{cursor:pointer}
+.xs-hm tbody th:hover{text-decoration:underline}
+.xs-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover,var(--color-panel));border:1px solid var(--cds-border,var(--color-border-line));box-shadow:var(--cds-shadow-popover,none);border-radius:var(--cds-radius);padding:6px 10px;font-size:var(--cds-font-size-caption);max-width:240px;z-index:2}
+/* tables */
+.xs-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.xs-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 12px 6px 0;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.xs-table td{padding:7px 12px 7px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.xs-table .xs-n{text-align:right}
+.xs-raw td{white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.xs-rawbox{max-height:420px;overflow:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:0 12px}
+.xs-raw th{position:sticky;top:0;background:var(--color-bg)}
+/* stories */
+.xs-stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--cds-gap-md,12px)}
+.xs-story{margin:0;border-left:2px solid var(--color-border-line);padding:2px 0 2px 14px}
+.xs-story p{margin:0 0 6px;font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-heading);line-height:1.35}
+.xs-story footer{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.xs-details summary{cursor:pointer;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.xs-details[open] summary{margin-bottom:10px}
+</style>
+
+<div class="xs">
+  <header id="top">
+    <p class="xs-tag" id="xs-live">Live results</p>
+    <h1 class="xs-h1">Exec survey results</h1>
+    <p class="xs-lede">Across <b data-draw="k-n" data-source="kpis" data-field="responses" data-row="0">—</b> responses, the task to build for first is <b data-draw="top-task" data-source="backlog" data-field="task" data-row="0">—</b>, from the <b data-draw="top-role" data-source="backlog" data-field="role" data-row="0">—</b> role.</p>
+    <div class="xs-controls">
+      <div class="xs-seg" role="group" aria-label="Organization">
+        <button type="button" data-org="">All</button><button type="button" data-org="Fraternity">Fraternity</button><button type="button" data-org="Sorority">Sorority</button>
+      </div>
+      <select class="dash-select" id="xs-role" aria-label="Role">
+        <option value="">All roles</option>
+        <option>President</option><option>Operations</option><option>Finance</option><option>Records</option><option>Recruitment</option><option>Member education</option><option>Standards</option><option>Risk</option><option>Social and events</option><option>Philanthropy</option><option>Academics</option><option>Marketing</option><option>Housing</option><option>External</option>
+      </select>
+      <p class="xs-hint">Every chart follows these two filters. Click a task or a role name to zoom into that role.</p>
+    </div>
+  </header>
+
+  <section class="xs-tiles" id="tiles">
+    <div class="xs-card" id="tile-responses" data-embeddable><p class="xs-tile-l">Responses</p><p class="xs-num"><span class="dash-skeleton" data-draw="k-n" data-source="kpis" data-field="responses" data-row="0">—</span></p><p class="xs-tile-c">Completed surveys in this view</p></div>
+    <div class="xs-card" id="tile-hours" data-embeddable><p class="xs-tile-l">Heavy roles</p><p class="xs-num"><span class="dash-skeleton" data-draw="k-hours" data-source="kpis" data-field="hours5" data-row="0">—</span><small>%</small></p><p class="xs-tile-c">Spend 5 or more hours a week on the role</p></div>
+    <div class="xs-card" id="tile-busy" data-embeddable><p class="xs-tile-l">Busywork</p><p class="xs-num"><span class="dash-skeleton" data-draw="k-busy" data-source="kpis" data-field="busy_half" data-row="0">—</span><small>%</small></p><p class="xs-tile-c">Say half or more of that time is busywork</p></div>
+    <div class="xs-card" id="tile-nationals" data-embeddable><p class="xs-tile-l">Nationals control</p><p class="xs-num"><span class="dash-skeleton" data-draw="k-nat" data-source="kpis" data-field="nationals" data-row="0">—</span><small> / 5</small></p><p class="xs-tile-c">Average: 1 is my call, 5 is scripted for me</p></div>
+    <div class="xs-card" id="tile-alone" data-embeddable><p class="xs-tile-l">No handover</p><p class="xs-num"><span class="dash-skeleton" data-draw="k-alone" data-source="kpis" data-field="alone" data-row="0">—</span><small>%</small></p><p class="xs-tile-c">Figured the role out alone</p></div>
+  </section>
+
+  <section class="xs-card xs-cq" id="backlog" data-embeddable>
+    <h2 class="xs-h2">What to build first</h2>
+    <p class="xs-sub">Tasks ranked by build score: the share of execs who starred the task as dreaded, multiplied by the share who would hand it to an AI assistant. A task needs at least three people doing it to appear.</p>
+    <div class="xs-legend"><span><i data-sw="0"></i>Starred as dreaded</span><span><i data-sw="0"></i>AI: do it without asking</span><span><i data-sw="1"></i>AI: check with me first</span><span><i data-sw="m"></i>AI: never</span></div>
+    <div class="xs-blhead"><span>Task</span><span>Dreaded</span><span>Would hand to AI</span></div>
+    <div class="xs-chart dash-skeleton" data-draw="backlog" data-source="backlog"></div>
+  </section>
+
+  <section class="xs-card" id="matrix" data-embeddable>
+    <h2 class="xs-h2">Who works with whom</h2>
+    <p class="xs-sub">Each row is a role; each column is who that role ranked in its top three. The number is how many respondents in the row ranked that column. Columns after the gap are people outside the chapter.</p>
+    <div class="xs-chart xs-scroll dash-skeleton" data-draw="matrix" data-source="matrix"></div>
+  </section>
+
+  <section class="xs-card" id="tools" data-embeddable>
+    <h2 class="xs-h2">Tools in use</h2>
+    <p class="xs-sub">Share of respondents using each tool. The darker part is where nationals or campus required it, which marks tools the home base has to work with, not replace.</p>
+    <div class="xs-legend"><span><i data-sw="1"></i>Uses it by choice</span><span><i data-sw="0"></i>Required to use it</span></div>
+    <div class="xs-chart dash-skeleton" data-draw="tools" data-source="tooluse"></div>
+  </section>
+
+  <section class="xs-three" id="friction">
+    <div class="xs-card" id="needs" data-embeddable><h2 class="xs-h2">What they need from each other</h2><p class="xs-sub">The main thing needed from the people they ranked.</p><div class="xs-chart dash-skeleton" data-draw="needs" data-source="needs"></div></div>
+    <div class="xs-card" id="stuck" data-embeddable><h2 class="xs-h2">Where things get stuck</h2><p class="xs-sub">Picked as one of their top two.</p><div class="xs-chart dash-skeleton" data-draw="stuck" data-source="stuck"></div></div>
+    <div class="xs-card" id="restricted" data-embeddable><h2 class="xs-h2">What should be restricted</h2><p class="xs-sub">Information most of exec should not see.</p><div class="xs-chart dash-skeleton" data-draw="restricted" data-source="restricted"></div></div>
+    <div class="xs-card" id="learned" data-embeddable><h2 class="xs-h2">How they learned the role</h2><p class="xs-sub">All that applied.</p><div class="xs-chart dash-skeleton" data-draw="learned" data-source="learned"></div></div>
+  </section>
+
+  <section class="xs-card" id="compare" data-embeddable>
+    <h2 class="xs-h2">Fraternities and sororities side by side</h2>
+    <p class="xs-sub">Follows the role filter only, so both columns always show.</p>
+    <div class="xs-scroll">
+      <table class="xs-table" data-source="compare" data-row-key="metric">
+        <thead><tr><th data-field="metric">Measure</th><th class="xs-n" data-field="Fraternity">Fraternity</th><th class="xs-n" data-field="Sorority">Sorority</th></tr></thead>
+        <tbody data-draw="compare"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="stories">
+    <h2 class="xs-h2">In their words</h2>
+    <p class="xs-sub">Answers to "what made your worst task painful?" Showing <span data-draw="story-shown">—</span> of <span data-draw="story-total">—</span> in this view.</p>
+    <div class="xs-stories" data-draw="stories" data-source="responses"></div>
+  </section>
+
+  <details class="xs-details" id="raw">
+    <summary>Raw responses</summary>
+    <p class="xs-sub">One row per respondent in this view. Tasks, working relationships and tools are separate tables: download any of them below.</p>
+    <p class="xs-dl"><button type="button" data-dl="responses">Responses CSV</button><button type="button" data-dl="tasks">Tasks CSV</button><button type="button" data-dl="edges">Working relationships CSV</button><button type="button" data-dl="tools">Tools CSV</button><button type="button" data-dl="contacts">Follow-up emails CSV</button></p>
+    <div class="xs-rawbox">
+      <table class="xs-table xs-raw" data-source="responses" data-row-key="id">
+        <thead><tr><th data-field="id">ID</th><th data-field="role">Role</th><th data-field="org">Organization</th><th data-field="status">In role</th><th data-field="size">Chapter size</th><th data-field="house">House</th><th data-field="hours">Hours a week</th><th data-field="busywork">Busywork</th><th data-field="nationals">Nationals control</th><th data-field="learned">Learned by</th><th data-field="stuck">Stuck points</th><th data-field="muted">Wants muted</th><th data-field="restricted">Restricted</th><th data-field="story">Worst task</th><th data-field="late">Figured out too late</th></tr></thead>
+        <tbody data-draw="raw"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+
+</div>
+<script>
+// Small runtime the charts below are written against: data from /api/data, computed tables, drawings, filters.
+const KEY = decodeURIComponent(location.hash.slice(1));
+let STATUS = 'loading'; let DATA = {responses: [], tasks: [], edges: [], tools: [], contacts: [], partial: []};
+const calcs = {}; const draws = {}; const listeners = []; let params = {org: '', role: ''};
+const d3 = {
+  rollup(a, reduce, key) { const m = new Map(); for (const x of a) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } for (const [k, v] of m) m.set(k, reduce(v)); return m; },
+  sum: (a, f) => a.reduce((s, x) => s + f(x), 0),
+  max: (a, f) => (a.length ? Math.max(...a.map(f)) : undefined),
+};
+const dash = {
+  colors: ['var(--series)'],
+  params: () => params,
+  setParams(p) { params = {...params, ...p}; run(); },
+  data(id) {
+    if (STATUS !== 'ok') return {status: STATUS, data: calcs[id] ? null : []};
+    if (calcs[id]) return {status: 'ok', data: calcs[id].fn(...calcs[id].inputs.map((i) => DATA[i] || []))};
+    return {status: 'ok', data: DATA[id] || []};
+  },
+  calc(id, o) { calcs[id] = o; }, draw(name, fn) { draws[name] = fn; }, onData(fn) { listeners.push(fn); },
+};
+function run() {
+  listeners.forEach((f) => f());
+  for (const n in draws) document.querySelectorAll('[data-draw="' + n + '"]').forEach((e) => draws[n](e));
+}
+function csv(rows) {
+  if (!rows.length) return '';
+  const cols = Object.keys(rows[0]);
+  const cell = (v) => { let s = v == null ? '' : String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n');
+}
+document.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv(DATA[b.dataset.dl] || [])], {type: 'text/csv'}));
+  a.download = 'exec-survey-' + b.dataset.dl + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}));
+async function load() {
+  try {
+    const r = await fetch('/api/data', {headers: {'x-results-key': KEY}});
+    if (r.status === 401) { document.getElementById('gate').hidden = false; document.getElementById('dash-root').hidden = true; return; }
+    if (!r.ok) throw new Error('load failed');
+    DATA = await r.json(); STATUS = 'ok';
+    const n = DATA.responses.length, p = DATA.partial.length;
+    document.getElementById('xs-live').textContent = 'Live: ' + n + ' completed, ' + p + ' started but not finished';
+  } catch (e) { STATUS = 'error'; }
+  run();
+}
+</script>
+<script>
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+const C0 = dash.colors[0];
+const C1 = `color-mix(in srgb, ${dash.colors[0]} 45%, transparent)`;
+const CM = 'var(--cds-chart-muted)';
+
+dash.calc('kpis', {
+  inputs: ['responses'], title: 'Headline figures',
+  description: 'Counts and shares across the responses in the current organization and role filter.',
+  fn: (responses) => {
+    const p = dash.params();
+    const rows = responses.filter((r) => (!p.org || r.org === p.org) && (!p.role || r.role === p.role));
+    const n = rows.length;
+    return [{
+      responses: n,
+      hours5: pct(rows.filter((r) => r.hours === '5 to 10' || r.hours === 'Over 10').length, n),
+      busy_half: pct(rows.filter((r) => r.busywork === 'About half' || r.busywork === 'Most of it').length, n),
+      nationals: n ? Math.round((10 * rows.reduce((s, r) => s + Number(r.nationals), 0)) / n) / 10 : 0,
+      alone: pct(rows.filter((r) => String(r.learned).split(' | ').includes('Figured it out alone')).length, n),
+    }];
+  },
+});
+
+dash.calc('backlog', {
+  inputs: ['tasks'], title: 'Build-first ranking',
+  description: 'Per task: share who starred it as dreaded, how they would let an AI assistant handle it, and a build score (dreaded % times hand-off %, divided by 100).',
+  fn: (tasks) => {
+    const p = dash.params();
+    const by = new Map();
+    for (const t of tasks) {
+      if ((p.org && t.org !== p.org) || (p.role && t.role !== p.role)) continue;
+      const k = t.role + '|' + t.task;
+      const g = by.get(k) || {task: t.task, role: t.role, did: 0, starred: 0, alone: 0, check: 0, never: 0};
+      g.did += 1; g.starred += Number(t.starred);
+      if (t.trust === 'Do it without asking') g.alone += 1; else if (t.trust === 'Never') g.never += 1; else g.check += 1;
+      by.set(k, g);
+    }
+    return [...by.values()].filter((g) => g.did >= 3).map((g) => {
+      const dread = pct(g.starred, g.did), alone = pct(g.alone, g.did), check = pct(g.check, g.did);
+      return {task: g.task, role: g.role, did: g.did, dread_pct: dread, alone_pct: alone, check_pct: check, never_pct: 100 - alone - check, score: Math.round((dread * (alone + check)) / 100)};
+    }).sort((a, b) => b.score - a.score || b.dread_pct - a.dread_pct).slice(0, p.role ? 8 : 10);
+  },
+});
+
+dash.calc('matrix', {
+  inputs: ['edges'], title: 'Who ranked whom',
+  description: 'How many respondents in each role ranked each counterpart in their top three. Follows the organization filter.',
+  fn: (edges) => {
+    const p = dash.params();
+    const by = new Map();
+    for (const e of edges) {
+      if (p.org && e.org !== p.org) continue;
+      const k = e.role + '|' + e.to;
+      const g = by.get(k) || {pair: e.role + ' to ' + e.to, from: e.role, to: e.to, n: 0};
+      g.n += 1; by.set(k, g);
+    }
+    return [...by.values()];
+  },
+});
+
+dash.calc('needs', {
+  inputs: ['edges'], title: 'What was needed',
+  description: 'Share of ranked working relationships by the main thing the respondent needed.',
+  fn: (edges) => {
+    const p = dash.params();
+    const rows = edges.filter((e) => (!p.org || e.org === p.org) && (!p.role || e.role === p.role));
+    const by = d3.rollup(rows, (v) => v.length, (e) => e.need);
+    return [...by].map(([label, n]) => ({label, n, pct: pct(n, rows.length)})).sort((a, b) => b.n - a.n);
+  },
+});
+
+dash.calc('tooluse', {
+  inputs: ['tools', 'responses'], title: 'Tool use',
+  description: 'Share of respondents who use each tool, and the share required to by nationals or campus.',
+  fn: (tools, responses) => {
+    const p = dash.params();
+    const keep = (r) => (!p.org || r.org === p.org) && (!p.role || r.role === p.role);
+    const n = responses.filter(keep).length;
+    const by = new Map();
+    for (const t of tools.filter(keep)) {
+      const g = by.get(t.tool) || {label: t.tool, users: 0, req: 0};
+      g.users += 1; g.req += Number(t.required); by.set(t.tool, g);
+    }
+    return [...by.values()].map((g) => ({label: g.label, pct: pct(g.users, n), required_pct: pct(g.req, n)})).sort((a, b) => b.pct - a.pct);
+  },
+});
+
+const multi = (id, field, title, description) => dash.calc(id, {
+  inputs: ['responses'], title, description,
+  fn: (responses) => {
+    const p = dash.params();
+    const rows = responses.filter((r) => (!p.org || r.org === p.org) && (!p.role || r.role === p.role));
+    const by = new Map();
+    for (const r of rows) for (const v of String(r[field] || '').split(' | ')) if (v) by.set(v, (by.get(v) || 0) + 1);
+    return [...by].map(([label, n]) => ({label, n, pct: pct(n, rows.length)})).sort((a, b) => b.n - a.n);
+  },
+});
+multi('stuck', 'stuck', 'Stuck points', 'Share of respondents who picked each place where things get lost or stuck.');
+multi('restricted', 'restricted', 'Restricted information', 'Share of respondents who handle each kind of information that most of exec should not see.');
+multi('learned', 'learned', 'How they learned', 'Share of respondents who learned the role each way.');
+
+dash.calc('compare', {
+  inputs: ['responses', 'tools'], title: 'Fraternity and sorority comparison',
+  description: 'The headline measures split by organization type. Follows the role filter only.',
+  fn: (responses, tools) => {
+    const p = dash.params();
+    const side = (org) => {
+      const rows = responses.filter((r) => r.org === org && (!p.role || r.role === p.role));
+      const n = rows.length;
+      const req = tools.filter((t) => t.org === org && (!p.role || t.role === p.role) && Number(t.required)).length;
+      return [n,
+        n ? Math.round((10 * rows.reduce((s, r) => s + Number(r.nationals), 0)) / n) / 10 : 0,
+        n ? Math.round((10 * req) / n) / 10 : 0,
+        pct(rows.filter((r) => r.hours === '5 to 10' || r.hours === 'Over 10').length, n),
+        pct(rows.filter((r) => r.busywork === 'About half' || r.busywork === 'Most of it').length, n),
+        pct(rows.filter((r) => String(r.learned).split(' | ').includes('Figured it out alone')).length, n)];
+    };
+    const f = side('Fraternity'), s = side('Sorority');
+    return ['Responses', 'Nationals control (average, 1 to 5)', 'Required tools per person (average)', 'Spend 5+ hours a week (%)', 'Half or more is busywork (%)', 'Figured the role out alone (%)']
+      .map((metric, i) => ({metric, Fraternity: f[i], Sorority: s[i]}));
+  },
+});
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const state = (node, d, isEmpty) => {
+  node.classList.toggle('dash-skeleton', d.status === 'loading');
+  if (d.status === 'ok' && !isEmpty) return true;
+  const msg = d.status === 'error' ? 'This part could not load.' : d.status === 'ok' ? 'No responses match these filters.' : '—';
+  node.replaceChildren(d.status === 'loading' ? '' : el('p', 'xs-msg', msg));
+  return false;
+};
+const figure = (name, id, field, fmt) => dash.draw(name, (node) => {
+  const d = dash.data(id);
+  node.classList.toggle('dash-skeleton', d.status === 'loading');
+  const v = d.status === 'ok' && d.data && d.data[0] ? d.data[0][field] : null;
+  node.textContent = v == null ? '—' : fmt ? fmt(v) : String(v);
+});
+figure('k-n', 'kpis', 'responses');
+figure('k-hours', 'kpis', 'hours5');
+figure('k-busy', 'kpis', 'busy_half');
+figure('k-nat', 'kpis', 'nationals', (v) => Number(v).toFixed(1));
+figure('k-alone', 'kpis', 'alone');
+figure('top-task', 'backlog', 'task', (v) => String(v).charAt(0).toLowerCase() + String(v).slice(1));
+figure('top-role', 'backlog', 'role');
+
+const bars = (name, id, second) => dash.draw(name, (node) => {
+  const d = dash.data(id);
+  if (!state(node, d, !d.data || !d.data.length)) return;
+  node.replaceChildren(...d.data.map((r) => {
+    const row = el('div', 'xs-row');
+    const track = el('div', 'xs-track');
+    const a = el('i'); a.style.width = r.pct + '%'; a.style.background = second ? C1 : C0; track.append(a);
+    if (second) { const b = el('i'); b.style.width = r[second] + '%'; b.style.background = C0; track.append(b); }
+    row.title = second ? `${r.label}: ${r.pct}% use it, ${r[second]}% required to` : `${r.label}: ${r.pct}%`;
+    row.append(el('span', 'xs-lab', r.label), track, el('span', 'xs-val', r.pct + '%'));
+    return row;
+  }));
+});
+bars('needs', 'needs');
+bars('tools', 'tooluse', 'required_pct');
+bars('stuck', 'stuck');
+bars('restricted', 'restricted');
+bars('learned', 'learned');
+
+dash.draw('backlog', (node) => {
+  const d = dash.data('backlog');
+  if (!state(node, d, !d.data || !d.data.length)) return;
+  node.replaceChildren(...d.data.map((r) => {
+    const row = el('div', 'xs-bl');
+    row.title = `${r.task} (${r.role}): ${r.did} do it, ${r.dread_pct}% dread it, ${r.alone_pct}% without asking, ${r.check_pct}% with a check, ${r.never_pct}% never. Build score ${r.score}.`;
+    const t = el('div', 'xs-bl-t', r.task); t.append(el('span', 'xs-bl-r', `${r.role} · ${r.did} do it`));
+    const a = el('div', 'xs-bl-b'); const at = el('div', 'xs-track'); const ai = el('i'); ai.style.width = r.dread_pct + '%'; ai.style.background = C0; at.append(ai); a.append(at, el('span', null, r.dread_pct + '%'));
+    const b = el('div', 'xs-bl-b'); const st = el('div', 'xs-stack');
+    [[r.alone_pct, C0], [r.check_pct, C1], [r.never_pct, CM]].forEach(([w, c]) => { const i = el('i'); i.style.width = w + '%'; i.style.background = c; st.append(i); });
+    b.append(st, el('span', null, (r.alone_pct + r.check_pct) + '%'));
+    row.append(t, a, b);
+    row.onclick = () => dash.setParams({role: r.role});
+    return row;
+  }));
+});
+
+dash.draw('matrix', (node) => {
+  const d = dash.data('matrix');
+  if (!state(node, d, !d.data || !d.data.length)) return;
+  const role = dash.params().role || '';
+  const froms = [...new Set(d.data.map((r) => r.from))].sort();
+  const tot = d3.rollup(d.data, (v) => d3.sum(v, (r) => r.n), (r) => r.to);
+  const inside = froms.filter((f) => tot.has(f)).sort((a, b) => tot.get(b) - tot.get(a));
+  const outside = [...tot.keys()].filter((t) => !froms.includes(t)).sort((a, b) => tot.get(b) - tot.get(a));
+  const cols = [...inside, null, ...outside];
+  const max = d3.max(d.data, (r) => r.n) || 1;
+  const cell = new Map(d.data.map((r) => [r.from + '|' + r.to, r.n]));
+  const table = el('table', 'xs-hm'); table.setAttribute('role', 'img'); table.setAttribute('aria-label', 'Grid of how many respondents in each role ranked each counterpart in their top three');
+  const hr = el('tr'); hr.append(el('th'));
+  cols.forEach((c) => { const th = el('th', c ? null : 'xs-gap'); if (c) th.append(el('span', null, c)); hr.append(th); });
+  const thead = el('thead'); thead.append(hr);
+  const tb = el('tbody');
+  const tip = el('div', 'xs-tip'); tip.hidden = true;
+  froms.forEach((f) => {
+    const tr = el('tr', role && role !== f ? 'xs-dim' : null);
+    const th = el('th', null, f); th.onclick = () => dash.setParams({role: role === f ? '' : f}); tr.append(th);
+    cols.forEach((c) => {
+      if (!c) { tr.append(el('td', 'xs-gap')); return; }
+      const n = cell.get(f + '|' + c) || 0;
+      const td = el('td', null, n ? String(n) : '');
+      if (n) td.style.background = `color-mix(in srgb, ${C0} ${Math.round(12 + (78 * n) / max)}%, transparent)`;
+      td.onpointerenter = () => { tip.textContent = n ? `${f} ranked ${c} in their top three: ${n} respondent${n === 1 ? '' : 's'}` : `No ${f} respondent ranked ${c}`; tip.hidden = false; };
+      td.onpointermove = (ev) => { const b = node.getBoundingClientRect(); tip.style.left = Math.max(0, Math.min(ev.clientX - b.left + node.scrollLeft + 12, node.scrollLeft + node.clientWidth - 250)) + 'px'; tip.style.top = (ev.clientY - b.top + 14) + 'px'; };
+      td.onpointerleave = () => { tip.hidden = true; };
+      tr.append(td);
+    });
+    tb.append(tr);
+  });
+  table.append(thead, tb);
+  node.replaceChildren(table, tip);
+});
+
+dash.draw('compare', (node) => {
+  const d = dash.data('compare');
+  if (d.status !== 'ok') { node.replaceChildren(); return; }
+  node.replaceChildren(...d.data.map((r) => {
+    const tr = el('tr'); tr.dataset.key = encodeURIComponent(r.metric);
+    tr.append(el('td', null, r.metric), el('td', 'xs-n', String(r.Fraternity)), el('td', 'xs-n', String(r.Sorority)));
+    return tr;
+  }));
+});
+
+const view = () => {
+  const d = dash.data('responses'); const p = dash.params();
+  return {d, rows: d.status === 'ok' ? d.data.filter((r) => (!p.org || r.org === p.org) && (!p.role || r.role === p.role)) : []};
+};
+const SHOWN = 9;
+dash.draw('stories', (node) => {
+  const {d, rows} = view(); const told = rows.filter((r) => r.story);
+  if (!state(node, d, !told.length)) return;
+  node.replaceChildren(...told.slice(0, SHOWN).map((r) => {
+    const q = el('blockquote', 'xs-story'); q.append(el('p', null, r.story), el('footer', null, `${r.role} · ${r.org}`)); return q;
+  }));
+});
+dash.draw('story-shown', (node) => { const {d, rows} = view(); node.textContent = d.status === 'ok' ? String(Math.min(SHOWN, rows.filter((r) => r.story).length)) : '—'; });
+dash.draw('story-total', (node) => { const {d, rows} = view(); node.textContent = d.status === 'ok' ? String(rows.filter((r) => r.story).length) : '—'; });
+
+const RAW = ['id', 'role', 'org', 'status', 'size', 'house', 'hours', 'busywork', 'nationals', 'learned', 'stuck', 'muted', 'restricted', 'story', 'late'];
+dash.draw('raw', (node) => {
+  const {d, rows} = view();
+  if (d.status !== 'ok') { node.replaceChildren(); return; }
+  node.replaceChildren(...rows.map((r) => {
+    const tr = el('tr'); tr.dataset.key = encodeURIComponent(r.id);
+    RAW.forEach((k) => { const td = el('td', null, r[k] == null ? '' : String(r[k])); td.title = td.textContent; tr.append(td); });
+    return tr;
+  }));
+});
+
+document.querySelectorAll('.xs-seg button').forEach((b) => b.addEventListener('click', () => dash.setParams({org: b.dataset.org || ''})));
+document.querySelectorAll('#xs-role').forEach((s) => s.addEventListener('change', () => dash.setParams({role: s.value || ''})));
+dash.onData(() => {
+  const p = dash.params();
+  document.querySelectorAll('.xs-seg button').forEach((b) => { const on = (b.dataset.org || '') === (p.org || ''); b.classList.toggle('xs-on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll('#xs-role').forEach((s) => { if (document.activeElement !== s) s.value = p.role || ''; });
+  document.querySelectorAll('.xs [data-sw]').forEach((i) => { i.style.background = i.dataset.sw === '0' ? C0 : i.dataset.sw === '1' ? C1 : CM; });
+});
+</script>
+<script>run(); load(); setInterval(load, 60000);</script>
+</body>
+</html>
