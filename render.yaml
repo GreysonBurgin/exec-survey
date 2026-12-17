@@ -1,0 +1,25 @@
+databases:
+  - name: exec-survey-db
+    plan: basic-256mb
+    region: oregon
+    postgresMajorVersion: "17"
+    diskSizeGB: 1
+
+services:
+  - type: web
+    name: exec-survey
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: exec-survey-db
+          property: connectionString
+      - key: RESULTS_KEY
+        generateValue: true
+      - key: NODE_VERSION
+        value: "22"
